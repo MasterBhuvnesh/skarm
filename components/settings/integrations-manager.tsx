@@ -308,6 +308,10 @@ function FigmaCard({ isAdmin }: { isAdmin: boolean }) {
   const setEnabled = useMutation(api.integrations.setFigmaEnabled);
   const disconnect = useMutation(api.integrations.disconnectFigma);
   const [connecting, setConnecting] = useState(false);
+  // Dev Mode resources need an extra scope that not every Figma app/account
+  // can grant, so it is opt-in. Figma rejects the whole authorize request
+  // ("insufficient permissions for this app") if the app lacks a requested scope.
+  const [devMode, setDevMode] = useState(false);
 
   const onError = (error: unknown) => {
     setConnecting(false);
@@ -318,7 +322,7 @@ function FigmaCard({ isAdmin }: { isAdmin: boolean }) {
     setConnecting(true);
     try {
       // Figma's OAuth consent screen, then back via /figma-callback.
-      window.location.href = await beginConnect();
+      window.location.href = await beginConnect({ devMode });
     } catch (error) {
       onError(error);
     }
@@ -379,6 +383,36 @@ function FigmaCard({ isAdmin }: { isAdmin: boolean }) {
               npx convex env set FIGMA_CLIENT_SECRET …
             </code>
           </p>
+        </>
+      )}
+
+      {data !== undefined && connection === null && data.appConfigured && (
+        <>
+          <Separator />
+          <div className="flex flex-col gap-3 p-4">
+            <div className="flex items-center gap-2">
+              <Switch
+                id="figma-dev-mode"
+                checked={devMode}
+                disabled={!isAdmin || connecting}
+                onCheckedChange={setDevMode}
+              />
+              <label htmlFor="figma-dev-mode" className="text-xs">
+                Also sync issues to Figma Dev Mode
+              </label>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Needs the{" "}
+              <code className="rounded bg-muted px-1">
+                file_dev_resources:write
+              </code>{" "}
+              scope enabled on your Figma app. Leave off if unavailable;
+              previews and comments work without it. If Figma shows
+              &quot;insufficient permissions for this app&quot;, check the
+              app&apos;s OAuth scopes (figma.com → Developers → My apps) and
+              turn this off if Dev Mode scopes aren&apos;t available.
+            </p>
+          </div>
         </>
       )}
 

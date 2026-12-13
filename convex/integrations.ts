@@ -204,9 +204,9 @@ export const getFigma = orgQuery({
 
 /** Mint a nonce and return Figma's OAuth URL to redirect to. */
 export const beginFigmaConnect = orgAdminMutation({
-  args: {},
+  args: { devMode: v.optional(v.boolean()) },
   returns: v.string(),
-  handler: async (ctx) => {
+  handler: async (ctx, args) => {
     const clientId = process.env.FIGMA_CLIENT_ID;
     if (!clientId) {
       throw new Error("FIGMA_CLIENT_ID is not set on the Convex deployment");
@@ -223,11 +223,20 @@ export const beginFigmaConnect = orgAdminMutation({
       `${process.env.CONVEX_SITE_URL}/figma-callback`
     );
     // Granular scopes (must be enabled on the Figma app): file contents +
-    // rendered images, file metadata, posting comments, and Dev Mode
-    // resources. Changing this list requires reconnecting.
-    const scope = encodeURIComponent(
-      "file_content:read file_metadata:read file_comments:write file_versions:read file_dev_resources:write"
-    );
+    // rendered images, file metadata, and posting comments. Changing this
+    // list requires reconnecting.
+    // Dev Mode resources are opt-in: Figma rejects the whole authorize
+    // request if the app lacks any requested scope, and Dev Mode scopes are
+    // the ones most likely to be unavailable. Previews and comments work
+    // without it (see the dev resource catch in convex/figma.ts).
+    const scopes = [
+      "file_content:read",
+      "file_metadata:read",
+      "file_comments:write",
+      "file_versions:read",
+    ];
+    if (args.devMode) scopes.push("file_dev_resources:write");
+    const scope = encodeURIComponent(scopes.join(" "));
     return `https://www.figma.com/oauth?client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}&state=${nonce}&response_type=code`;
   },
 });
