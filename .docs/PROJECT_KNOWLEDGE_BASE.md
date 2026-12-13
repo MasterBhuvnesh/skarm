@@ -559,7 +559,7 @@ Tools (9): `listTeams`, `listMembers`, `projectStatus`, `searchIssues`, `findSim
 
 ### 11.2 Figma
 
-- **Connect:** `beginFigmaConnect` (reuses `githubInstallStates` nonce, requires `FIGMA_CLIENT_ID`, scopes `file_content:read file_metadata:read file_comments:write file_versions:read file_dev_resources:write`, redirect `{CONVEX_SITE_URL}/figma-callback`) → `GET /figma-callback?code&state` exchanges `POST api.figma.com/v1/oauth/token` (Basic) → `completeFigmaSetup` (15m TTL, upserts tokens) → 302.
+- **Connect:** `beginFigmaConnect` (reuses `githubInstallStates` nonce, requires `FIGMA_CLIENT_ID`, scopes `file_content:read file_metadata:read file_comments:write file_versions:read` (+ `file_dev_resources:write` only when `devMode` is passed), redirect `{CONVEX_SITE_URL}/figma-callback`) → `GET /figma-callback?code&state` exchanges `POST api.figma.com/v1/oauth/token` (Basic) → `completeFigmaSetup` (15m TTL, upserts tokens) → 302.
 - **Tokens:** `ensureToken` (cached if `expiresAt>now+60s` else refresh + `saveTokens`). Never to clients (`getOrgFigmaAuth internalQuery` only).
 - **Linking:** `addLink{issueId,url}` (parse `figma.com/file|design|proto|board/<key>?node-id`, requires enabled+token, dedupe file+node, `fetchPreview`, `figma_linked` log). Auto-detect `FIGMA_URL_REGEX` in issue/comment descriptions.
 - **Previews:** `fetchPreview internalAction` (GET `/files/{key}` or `/nodes` + `/images`, saves `name/thumbnailUrl/lastModified`; frame links create Dev resource `POST /dev_resources {name:ENG-42 · Status · Title ≤120, url:{siteUrl}/{slug}/issue/{id}}`). `updateDevResources` renames on title/status (via `scheduleFigmaDevSync`), `deleteDevResource` on unlink. `pushComment` posts `"{author} via Skarm {id}: {body}"`.

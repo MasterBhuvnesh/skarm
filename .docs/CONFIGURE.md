@@ -241,9 +241,13 @@ design's name and a rendered thumbnail via the Figma REST API.
 1. Create an OAuth app at [figma.com/developers/apps](https://www.figma.com/developers/apps)
    with redirect URI `<convex-site-url>/figma-callback`, and under the app's
    **OAuth scopes** enable `file_content:read`, `file_metadata:read`,
-   `file_comments:write`, `file_versions:read`, and
-   `file_dev_resources:write` (Skarm requests exactly these). Changing
-   scopes later requires clicking Connect again to mint a new token.
+   `file_comments:write`, and `file_versions:read` (Skarm requests exactly
+   these by default). Optionally also enable `file_dev_resources:write` and
+   turn on **Also sync issues to Figma Dev Mode** when connecting; Dev Mode
+   scopes are not available on every Figma account, and Figma refuses the
+   whole connect request ("insufficient permissions for this app") if Skarm
+   asks for a scope the app doesn't have. Changing scopes later requires
+   clicking Connect again to mint a new token.
 2. Set the credentials on Convex:
 
 ```bash
