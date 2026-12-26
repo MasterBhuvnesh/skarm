@@ -7,8 +7,8 @@ Convex + env vars) first, then the GitHub integration.
 
 ### Prerequisites
 
-- Node.js 18+ and pnpm
-- Accounts on [Clerk](https://clerk.com), [Convex](https://convex.dev), and an [OpenAI](https://platform.openai.com) API key
+- Node.js 20.9+ and pnpm
+- Accounts on [Clerk](https://clerk.com), [Convex](https://convex.dev), and an [NVIDIA](https://build.nvidia.com) API key
 
 ### 1. Install
 
@@ -53,7 +53,7 @@ Never commit `.env.local`.
 
 4. Set up Billing with three organization plans: `free_org`, `pro`, `enterprise`
 5. Attach features to the paid plans: `ai_agent`, `unlimited_projects`, `unlimited_issues`, `unlimited_seats`, `unlimited_ai`, `priority_support`
-6. Copy your plan IDs into [`lib/plans.ts`](../lib/plans.ts)
+6. Copy your plan IDs into [`lib/plans.ts`](../lib/plans.ts). If you are contributing, keep this change local and out of your PR
 7. Set each plan's member limit and seat pricing - see below
 
 #### How seats are enforced
@@ -129,7 +129,7 @@ Run `npx convex dev` to create or link a project, then set env vars on the deplo
 ```bash
 npx convex env set CLERK_FRONTEND_API_URL https://your-instance.clerk.accounts.dev
 npx convex env set CLERK_WEBHOOK_SECRET whsec_...
-npx convex env set OPENAI_API_KEY sk-...
+npx convex env set NVIDIA_API_KEY nvapi-...
 ```
 
 No `CLERK_SECRET_KEY` here. Convex never calls the Clerk Backend API: it
@@ -154,7 +154,7 @@ Runs Next.js and Convex in parallel. Open [http://localhost:3000](http://localho
 ### Deployment
 
 1. Deploy the frontend to [Vercel](https://vercel.com) and add all `.env.local` variables
-2. Run `npx convex deploy` and set `CLERK_FRONTEND_API_URL`, `CLERK_WEBHOOK_SECRET`, and `OPENAI_API_KEY` on the production Convex deployment
+2. Run `npx convex deploy` and set `CLERK_FRONTEND_API_URL`, `CLERK_WEBHOOK_SECRET`, and `NVIDIA_API_KEY` on the production Convex deployment
 3. Point the Clerk webhook at the production Convex HTTP URL and switch to production Clerk keys
 4. Configure the member limit and seat pricing on each plan in the
    production Clerk instance. Plan settings do not carry over from
@@ -170,7 +170,7 @@ Runs Next.js and Convex in parallel. Open [http://localhost:3000](http://localho
 | Webhook returns 400                      | Signing secret must match `CLERK_WEBHOOK_SECRET` (not `CLERK_SECRET_KEY`)            |
 | User missing in Convex after sign-up     | Webhook URL must end with `/clerk-webhook` on the `.convex.site` domain              |
 | Plan not updating after checkout         | Subscribe to all `subscription.*` and `subscriptionItem.*` webhook events            |
-| AI chat errors immediately               | Set `OPENAI_API_KEY` on the Convex deployment                                        |
+| AI chat errors immediately               | Set `NVIDIA_API_KEY` on the Convex deployment                                        |
 | Convex types not updating                | Keep `npx convex dev` running                                                        |
 
 ---

@@ -4,7 +4,21 @@ Thanks for helping improve Skarm. By taking part you agree to the [Code of Condu
 
 ## SETUP
 
+Fork the repo on GitHub, then clone your fork:
+
 ```bash
+git clone https://github.com/<your-username>/skarm.git
+cd skarm
+git remote add upstream https://github.com/MasterBhuvnesh/skarm.git
+git checkout -b feat/your-change
+```
+
+If you have write access, clone `https://github.com/MasterBhuvnesh/skarm.git` directly and skip the `upstream` remote.
+
+Install and run:
+
+```bash
+# needs Node.js 20.9+
 npm install -g pnpm   # if you do not have pnpm
 pnpm install
 cp .env.example .env.local
@@ -12,6 +26,12 @@ pnpm dev              # Next.js and Convex in parallel
 ```
 
 Every environment variable, plus Clerk, Convex, GitHub App, Figma, and SES setup, lives in [`.docs/CONFIGURE.md`](../.docs/CONFIGURE.md). Convex must be running for `convex/_generated` types to exist.
+
+The AI features need an `NVIDIA_API_KEY` from [build.nvidia.com](https://build.nvidia.com), set on your Convex deployment:
+
+```bash
+npx convex env set NVIDIA_API_KEY nvapi-...
+```
 
 ## BEFORE YOU OPEN A PR
 
@@ -29,6 +49,7 @@ The test suite is being written. If your change touches code that already has te
 - Branch off `main`. Never commit to `main` directly.
 - Conventional Commits, one short sentence: `feat: add cycle burndown export`.
 - Keep the PR focused. One concern per PR.
+- Never commit your personal Clerk plan IDs. Local setup has you change the `clerkPlanId` values in `lib/plans.ts`; leave those edits out of your commits and check `git diff --staged` before committing.
 
 ## CODE CONVENTIONS
 
